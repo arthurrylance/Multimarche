@@ -2,13 +2,14 @@ import {formatShares,formatDate,formatDateTime} from './display-format.mjs';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Search, Plus, ArrowUpRight, ChevronDown, X, Star, TrendingUp, Clock3, Users, ShieldCheck, ArrowLeft, MessageCircle, LogOut, Trophy, History, Wallet, Check, Menu, RefreshCw, LockKeyhole, ArrowRight, ChartNoAxesCombined, Sparkles, Moon, Sun, UserRound, Shield, Link2, CircleHelp, Dices } from 'lucide-react';
+import { Search, Plus, ArrowUpRight, ChevronDown, X, Star, TrendingUp, Clock3, Users, ShieldCheck, ArrowLeft, MessageCircle, LogOut, Trophy, History, Wallet, Check, Menu, RefreshCw, LockKeyhole, ArrowRight, ChartNoAxesCombined, Sparkles, Moon, Sun, UserRound, Shield, Link2, CircleHelp } from 'lucide-react';
 import { supabase, usernameEmail } from './db';
 import useEmergencyRedirect from './useEmergencyRedirect';
 import useAppearance from './useAppearance';
 import MarketCounter from './MarketCounter';
 import NotificationsPanel from './NotificationsPanel';
 import HelpContent from './HelpContent';
+import FooterGames from './FooterGames';
 import ActiveBets from './ActiveBets';
 import PortfolioPositions from './PortfolioPositions';
 import CreditHistory from './CreditHistory';
@@ -80,7 +81,7 @@ export default function App(){
  <div className="market-grid">{filtered.map(g=>g.groupId?<GroupMarketCard key={g.key} listing={g} open={openMarket} watched={watched} watch={id=>void toggleWatch(id)}/>:<MarketCard key={g.key} market={g.markets[0]} open={openMarket} watched={watched.includes(g.markets[0].id)} watch={()=>void toggleWatch(g.markets[0].id)}/>)} </div>
  {uid&&!filtered.length&&<div className="empty"><ChartNoAxesCombined size={36}/><h3>{loading?'Loading markets…':'No markets found.'}</h3><p>Create a Yes / No market to get started.</p><button className="primary" disabled={frozen} onClick={()=>setCreate(true)}>Create a market<Plus size={16}/></button></div>}
  </>}
- <footer><Logo/><div><span>Satire · Virtual credits · No cash value</span><button className="footer-help" aria-label="Games" aria-current={page==='Games'?'page':undefined} onClick={()=>{navigate('Games');window.scrollTo({top:0,behavior:'auto'});}}><Dices size={20}/><span>Games</span></button><button className="footer-help" aria-label="Help" onClick={()=>setHelp(true)}><CircleHelp size={20}/><span>Help</span></button></div></footer></main>
+ <footer><Logo/><div><span>Satire · Virtual credits · No cash value</span><FooterGames current={page==='Games'} onGames={()=>{navigate('Games');window.scrollTo({top:0,behavior:'auto'});}}/><button className="footer-help" aria-label="Help" onClick={()=>setHelp(true)}><CircleHelp size={20}/><span>Help</span></button></div></footer></main>
  {auth&&<Modal title="Log in / Join" onClose={closeAuth}><AuthForm done={()=>{setAuth(false);refresh();}}/></Modal>}
  {create&&uid&&<Modal title="Create market" onClose={closeCreate} wide className="create-market-modal"><CreateForm done={id=>{setCreate(false);refresh();setSelected(id);setPage('Markets');setNotice('Market created.');}}/></Modal>}
  {help&&<Modal title="How markets work" onClose={closeHelp} wide><HelpContent/></Modal>}
