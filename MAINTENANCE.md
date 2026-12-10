@@ -74,3 +74,14 @@ Use `tests/orderbook.sql` for rollback-only database regression checks. Include 
 Migration `20261031192923_market_modes_disputes_avatars.sql` restores optional Automatic market creation through v6, adds dispute-aware resolution and saved avatar colours. Earlier public creation endpoints retain their order-book behaviour. A contested market has status `proposed`, `resolution_disputed=true` and no single `outcome`; keep a frontend that supports that state. Backups must include profile avatar colours and current resolution votes. Models cannot be converted after creation.
 
 Grouped markets (`20261031194535_grouped_markets.sql`) add `public.market_groups` and group/option fields on existing markets. Include these in private backups. A group is organisational: each child remains its own financial market. Do not merge collateral, positions or results between children. Creation request IDs and hashes prevent duplicate groups after retries; preserve them with group metadata. The parent table is member-readable only when at least one child is readable, and cannot be written by app clients.
+
+## Resolution countdown, reopen and refunds
+
+Migration `20261210120000_admin_reopen_payout_delay_refund.sql` changes settlement:
+
+- A confirmed result (enough matching member votes, or an admin result) sets `markets.payout_at` to five minutes later and keeps `status='proposed'`. The pg_cron job `market-payouts` (every 15 seconds) and every client `sync_orders` call pay due markets via `private.finalize_due_payouts()`. Members can still disagree during a member-confirmed countdown; an admin-set result locks member voting.
+- Admin action `reopen` (`admin_market`) works on any unresolved market: it clears votes (copied into the `admin_events` row), clears the proposed result and countdown, unpauses, and optionally sets a new deadline (required if the old one passed).
+- Admin action `refund` works in any state of the current economy round, including after payout. It reverses each member's net ledger flow with that market, zeroes positions, closes it as resolved with `refunded_at` set, and returns any leftover reserve to treasury. Members who profited have that profit reclaimed, so balances can go negative. Refunds cannot be undone.
+- The economy reset still settles open markets immediately (`"immediate":true`).
+
+`tests/admin-reopen-refund.sql` is a rollback-only regression check for these paths.

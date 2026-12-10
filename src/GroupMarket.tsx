@@ -6,7 +6,7 @@ import type {Market} from './types';
 import type {MarketListing} from './market-groups.mjs';
 const fmt=(n:number,d=0)=>Number(n).toLocaleString(undefined,{maximumFractionDigits:d});
 const sharePrice=(n:number)=>`◈ ${n>0&&n<.0001?'<0.0001':fmt(n,4)}`;
-const status=(m:Market)=>m.status==='resolved'?`Resolved ${m.outcome?.toUpperCase()}`:m.resolution_disputed?'Disputed':m.status==='proposed'?'Confirm result':m.paused?'Paused':Date.parse(m.closes_at)<=Date.now()?'Trading ended':'';
+const status=(m:Market)=>m.status==='resolved'?(m.refunded_at?'Refunded':`Resolved ${m.outcome?.toUpperCase()}`):m.payout_at&&m.status==='proposed'?`${m.outcome?.toUpperCase()} · paying out`:m.resolution_disputed?'Disputed':m.status==='proposed'?'Confirm result':m.paused?'Paused':Date.parse(m.closes_at)<=Date.now()?'Trading ended':'';
 const price=(m:Market)=>m.status==='resolved'?m.outcome?.toUpperCase():`${fmt(m.probability*100)}%`;
 export function GroupMarketCard({listing:g,open,watched,watch}:{listing:MarketListing;open:(id:string,side?:'yes'|'no')=>void;watched:string[];watch:(id:string)=>void}){
  const[selection,setSelection]=useState({start:g.openId,id:g.openId}),selected=selection.start===g.openId?selection.id:g.openId,m=g.markets.find(m=>m.id===selected)??g.markets.find(m=>m.id===g.openId)??g.markets[0],resolved=g.markets.filter(m=>m.status==='resolved').length,panel=`listing-${g.groupId||g.openId}`;

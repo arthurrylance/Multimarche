@@ -7,7 +7,10 @@ export function summarizeBets(markets,positions){
  }).sort((a,b)=>Date.parse(a.market.closes_at)-Date.parse(b.market.closes_at));
 }
 export function timeRemaining(market,now=Date.now()){
- if(market.status==='proposed')return 'Awaiting confirmation';
+ if(market.status==='proposed'){
+  if(market.payout_at){const s=Math.max(0,Math.ceil((Date.parse(market.payout_at)-now)/1000));return s?`Paying out in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Paying out';}
+  return 'Awaiting confirmation';
+ }
  const seconds=Math.max(0,Math.ceil((Date.parse(market.closes_at)-now)/1000));
  if(seconds===0)return 'Awaiting result';
  const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),remaining=seconds%60;
